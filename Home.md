@@ -21,3 +21,86 @@ After the train occupies step by step the different segments and turnouts, the r
 Click the start and subsequently the end signal to install routes. It is possible to set routes between main signals or between shunt signals. It is also possible to set transition routes from shunt to main signals and vice versa. Distant signals show the corresponding main signal screen and are set automatically.
 Double clicking deletes already set routes. 
 Due to already reserved routes it is possible to remember one route in a memory. As soon as this memorized route can be set without collisions the memory installs this route automatically. When the route memory is active the dark blue squares indicate the direction. 
+
+# Updated instructions for cross compiling Qt for RaspberryPi (armhf)
+Last test with Qt5.12 on Raspberry Pi 3B+ and PiOS Bullseye
+## 1. [on RPi] Target dir
+Preparing target directory
+```
+sudo mkdir /usr/local/qt5pi
+chown pi:pi /usr/local/qt5pi
+```
+## 2. [on host] Working dir
+Create a working directory and get compilers
+```
+mkdir ~/raspi
+cd ~/raspi
+# git clone https://github.com/raspberrypi/tools host
+# is deprecated and delivers gcc4.8.x which is not c++11 compatible
+sudo apt install gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
+``` 
+## 3. [on host] Sysroot
+Create a sysroot.
+```
+mkdir sysroot sysroot/usr sysroot/opt
+rsync -avzh pi@<myPi>:/lib sysroot
+rsync -avzh pi@<myPi>:/usr/include sysroot/usr
+rsync -avzh pi@<myPi>:/usr/lib sysroot/usr
+rsync -avzh pi@<myPi>:/opt/vc sysroot/opt
+```
+## 4. [on host] Symlinks
+Make symlinks relative. 
+```
+wget https://raw.githubusercontent.com/Kukkimonsuta/rpi-buildqt/master/scripts/utils/sysroot-relativelinks.py
+chmod u+x sysroot-relativelinks.py
+./sysroot-relativelinks.py # maybe install python-is-python3 package from apt
+```
+## 5. [on host] Qt config options
+Getting _qtbase_ and configuring _Qt_. Here are the compilers needed from step 2. 
+The `device-option` for the configure command is:
+```
+-device-option CROSS_COMPILE=/usr/bin/arm-linux-gnueabihf-
+```
+Also use the option `-no-use-gold-linker`. 
+The Raspberry Pi version for `device` option can be
+- _linux-rasp-pi-g++_ for RPi
+- _linux-rasp-pi2-g++_ for RPi2
+- _linux-rasp-pi3-g++_ for RPi3
+
+## 6. [on host] Build Qt
+Configure and build _Qt_ with
+```
+git clone git://code.qt.io/qt/qtbase.git -b <qt-branch-version>
+# for more than qtbase
+# git clone git://code.qt.io/qt/qt5.git -b <qt-branch-version>
+
+# currently not needed 
+# ./init-repository
+
+./configure -release -opengl es2 -device linux-rasp-pi-g++ -device-option CROSS_COMPILE=/usr/bin/arm-linux-gnueabihf- -sysroot /home/daniel/raspi/sysroot -opensource -confirm-license -make libs -prefix /usr/local/qt5pi -extprefix /home/daniel/raspi/qt5pi -hostprefix /home/daniel/raspi/qt5 -v -no-use-gold-linker -nomake examples -nomake tests -skip qtwebkit -skip qtwebkit-examples
+
+make -j<n>
+make install
+```
+When failed, clean git repo with `git clean -dfx`.
+## 7. [on host] Deploying Qt
+Deploying _Qt_ to Raspberry Pi.
+```
+rsync -avzh qt5pi pi@<myPi>:/usr/local
+```
+## 8. [on host] Test example
+Build an example to test if everything is ok. 
+```
+cd qtbase/examples/opengl/qopenglwidget
+~/raspi/qt5/bin/qmake
+make -j<n>
+scp qopenqlwidget pi@<myPi>:/home/pi
+```
+## 9. [on RPi] Update RPi libs
+Update Raspberry Pi and let linker detect _Qt_ libs
+```
+echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
+sudo ldconfig
+```
+When facing issues one can also run `00-qt5pi.conf` instead. 
+## 10. [on RPi] Fix EGL/GLES libs
