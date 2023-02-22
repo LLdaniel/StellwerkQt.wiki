@@ -3,7 +3,7 @@
 Here you can find further information to the signalling control center for a model train. Part one is about the general idea of the control center and part two about setting routes in the program.
 
 # General information about the signalling control center.
-State of the art of german railway control center are so called electronic control center [_ESTW_](https://de.wikipedia.org/wiki/Stellwerk#Elektronisches_Stellwerk_(ESTW)). Modeled after such ESTW this program can control a model train with a RaspberryPi. 
+State of the art of german railway control center are so called electronic control center [_ESTW_](https://de.wikipedia.org/wiki/Stellwerk#Elektronisches_Stellwerk_(ESTW)). Modelled after such ESTW this program can control a model train with a RaspberryPi. 
 ## Hardware
 ### Inputs 
 Necessary inputs are feedback from the track segments and turnouts to see where trains occupy railways.
