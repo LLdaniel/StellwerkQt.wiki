@@ -23,7 +23,7 @@ Double clicking deletes already set routes.
 Due to already reserved routes it is possible to remember one route in a memory. As soon as this memorized route can be set without collisions the memory installs this route automatically. When the route memory is active the dark blue squares indicate the direction. 
 
 # Updated instructions for cross compiling Qt for RaspberryPi (armhf)
-Last test with Qt5.12 on Raspberry Pi 3B+ and PiOS Bullseye
+Last test with Qt5.12 on Raspberry Pi 3B+ and PiOS Bullseye. Adapted from https://wiki.qt.io/RaspberryPi2EGLFS.
 ## 1. [on RPi] Target dir
 Preparing target directory
 ```
@@ -104,3 +104,41 @@ sudo ldconfig
 ```
 When facing issues one can also run `00-qt5pi.conf` instead. 
 ## 10. [on RPi] Fix EGL/GLES libs
+When the device uses the mesa version of libEGL libraries _Qt_ apps will also use them. Therefore changing the links after backing the mesa libs up.
+```
+cd ~/
+sudo mv /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0 /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0_backup
+sudo mv /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0 /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0_backup
+sudo ln -s /opt/vc/lib/libEGL.so /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0
+sudo ln -s /opt/vc/lib/libGLESv2.so /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
+sudo ln -s /opt/vc/lib/libbrcmEGL.so /opt/vc/lib/libEGL.so
+sudo ln -s /opt/vc/lib/libbrcmGLESv2.so /opt/vc/lib/libGLESv2.so
+```
+Adding additional symbolic links:
+```
+sudo ln -s /opt/vc/lib/libEGL.so /opt/vc/lib/libEGL.so.1
+sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
+```
+After these changes the example app should now run with 60fps at fullscreen with mouse and keyboard support. 
+
+## 11. [on host] More _Qt_ modules
+Adding more _Qt_ modules works similar to the installation of _qtbase_
+```
+git clone git://code.qt.io/qt/<qt-module>.git -b <qt-version>
+cd <qt-module>
+
+~/raspi/qt5/bin/qmake
+make
+make install
+```
+Deploying the changes to raspberry pi
+```
+rsync -avz qt5pi pi@raspberrypi.local:/usr/local
+```
+## 12. [on RPi] OpenGL parameter
+Adding this to `~/.bashrc`
+```
+export QT_QPA_EGLFS-PHYSICAL_WIDTH=<width> #in [mm]
+export QT_QPA_EGLFS-PHYSICAL_HEIGHT=<height> #in [mm]
+export QT_QPA_FONT_DIR=/usr/share/fonts/truetype/dejavu
+```
