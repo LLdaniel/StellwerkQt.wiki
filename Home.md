@@ -166,7 +166,15 @@ make install 2>&1 | tee ../install$(date +"%s").log
 ## 12. [Host] Send/Update binaries to Pi
 `rsync -avz --rsync-path="sudo rsync" ~/raspi/build/targetBinaries/ pi@<ip>:/usr/local/qt5pi/`
 
-## 13. [Pi] OpenGL parameter
+## 13. [Host] Building StellwerkQt
+```
+~/raspi/build/hostBinaries/bin/qmake StellwerkQt.pro
+make -j8
+
+scp StellwerkQt pi@<ip>~/
+```
+
+## 14. [Pi] OpenGL parameter
 Adding this to `~/.bashrc`
 ```
 export QT_QPA_EGLFS-PHYSICAL_WIDTH=<width> #in [mm]
