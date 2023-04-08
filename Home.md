@@ -46,7 +46,7 @@ mkdir -p ~/raspi/sysroot
 mkdir -p ~/raspi/toolchain
 ```
 
-## 4. [on Host] Get a working toolchain
+## 4. [Host] Get a working toolchain
 ```
 cd ~/raspi/toolchain
 wget https://releases.linaro.org/components/toolchain/binaries/7.5-2019.12/arm-linux-gnueabihf/gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf.tar.xz
@@ -54,14 +54,14 @@ tar xf gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf.tar.xz
 rm gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf.tar.xz
 ```
 
-## 5. [on Host] Get script to change absolute links to relative ones (needed later)
+## 5. [Host] Get script to change absolute links to relative ones (needed later)
 ```
 cd ~/raspi
 wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-relativelinks.py
 chmod +x sysroot-relativelinks.py
 ```
 
-## 6. [on Host] Get Qt5
+## 6. [Host] Get Qt5
 ```
 git clone https://github.com/qt/qt5.git
 cd qt5
@@ -69,13 +69,13 @@ git checkout 5.15
 ./init-repository --module-subset=qtbase,qtsvg
 ```
 
-## 7. [on Host] Get/Update sysroot
+## 7. [Host] Get/Update sysroot
 ```
 cd ~/raspi
 rsync -avzR --rsync-path="sudo rsync" pi@<ip>:/lib :/usr/include :/usr/lib :/usr/share/pkgconfig/ :/opt/vc  sysroot
 ```
 
-## 8. [on Host] Configure Qt Essentials in a new directory
+## 8. [Host] Configure Qt Essentials in a new directory
 ```
 cd ~/raspi/qt5/qtbase/mkspecs/devices
 cp -r linux-rasp-pi3-g++/ linux-rasp-pi3-brcm-g++/
@@ -123,7 +123,7 @@ include(../common/linux_arm_device_post.conf)
 load(qt_config)
 ```
 
-## 9. pkg-config
+## 9. [Host] pkg-config
 Package and library serach is done by Qt with the use of pkg-config (on the Pi) and where the lib is located. When using the open source mesa libs then do the following:
 ```
 cd ~/raspi/sysroot/usr/lib/arm-linux-gnueabihf/pkgconfig/
@@ -132,7 +132,7 @@ mv egl.pc egl.pc.mesa
 mv glesv2.pc glesv2.pc.mesa
 ```
 
-## 10. [on Host] Configure Qt
+## 10. [Host] Configure Qt
 ```
 cd ~/raspi
 mkdir build && cd build
@@ -150,10 +150,10 @@ mkdir build && cd build
 -skip qtwebengine \
 2>&1 | tee ../configure$(date +"%s").log
 
-
 make -j8 2>&1 | tee ../make$(date +"%s").log
 make install 2>&1 | tee ../install$(date +"%s").log
 ```
+
 ## 11. [Host] Build sub modules like qtsvg
 ``` 
 cd ~/raspi/build
