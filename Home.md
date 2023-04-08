@@ -187,7 +187,7 @@ scp StellwerkQt pi@<ip>~/
 ## 14. [Pi] OpenGL parameter
 Adding this to `~/.bashrc`
 ```
-export QT_QPA_EGLFS-PHYSICAL_WIDTH=<width> #in [mm]
-export QT_QPA_EGLFS-PHYSICAL_HEIGHT=<height> #in [mm]
+export QT_QPA_EGLFS_PHYSICAL_WIDTH=<width> #in [mm]
+export QT_QPA_EGLFS_PHYSICAL_HEIGHT=<height> #in [mm]
 export QT_QPA_FONT_DIR=/usr/share/fonts/truetype/dejavu
 ```
