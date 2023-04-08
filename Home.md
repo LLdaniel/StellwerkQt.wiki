@@ -158,7 +158,7 @@ make install 2>&1 | tee ../install$(date +"%s").log
 ## 11. [Host] Build sub modules like qtsvg
 ``` 
 cd ~/raspi/build
-~/raspi/build/bin/qmake ~/raspi/qt5/qtsvg 2>&1 | tee ../qmake$(date +"%s").log
+~/raspi/build/hostBinaries/bin/qmake ~/raspi/qt5/qtsvg 2>&1 | tee ../qmake$(date +"%s").log
 make -j8 2>&1 | tee ../make$(date +"%s").log
 make install 2>&1 | tee ../install$(date +"%s").log
 ```
