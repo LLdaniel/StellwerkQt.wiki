@@ -166,6 +166,16 @@ make install 2>&1 | tee ../install$(date +"%s").log
 ## 12. [Host] Send/Update binaries to Pi
 `rsync -avz --rsync-path="sudo rsync" ~/raspi/build/targetBinaries/ pi@<ip>:/usr/local/qt5pi/`
 
+## 13. [Pi] Preparing WiringPi
+Build WiringPi on Pi itself and copy the files to the host
+```
+git clone https://github.com/WiringPi/WiringPi.git
+cd WiringPi
+./build
+
+scp -r ../WiringPi daniel@<host>:~/Documents/StellwerkQt/
+```
+
 ## 13. [Host] Building StellwerkQt
 ```
 ~/raspi/build/hostBinaries/bin/qmake StellwerkQt.pro
