@@ -154,10 +154,18 @@ mkdir build && cd build
 make -j8 2>&1 | tee ../make$(date +"%s").log
 make install 2>&1 | tee ../install$(date +"%s").log
 ```
+## 11. [Host] Build sub modules like qtsvg
+``` 
+cd ~/raspi/build
+~/raspi/build/bin/qmake ~/raspi/qt5/qtsvg 2>&1 | tee ../qmake$(date +"%s").log
+make -j8 2>&1 | tee ../make$(date +"%s").log
+make install 2>&1 | tee ../install$(date +"%s").log
+```
 
+## 12. [Host] Send/Update binaries to Pi
+`rsync -avz --rsync-path="sudo rsync" ~/raspi/build/targetBinaries/ pi@<ip>:/usr/local/qt5pi/`
 
-
-## 12. [Pi] OpenGL parameter
+## 13. [Pi] OpenGL parameter
 Adding this to `~/.bashrc`
 ```
 export QT_QPA_EGLFS-PHYSICAL_WIDTH=<width> #in [mm]
