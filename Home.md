@@ -23,119 +23,141 @@ Double clicking deletes already set routes.
 Due to already reserved routes it is possible to remember one route in a memory. As soon as this memorized route can be set without collisions the memory installs this route automatically. When the route memory is active the dark blue squares indicate the direction. 
 
 # Updated instructions for cross compiling Qt for RaspberryPi (armhf)
-Last test with Qt5.12 on Raspberry Pi 3B+ and PiOS Bullseye. Adapted from https://wiki.qt.io/RaspberryPi2EGLFS.
-## 1. [on RPi] Target dir
-Preparing target directory
+Last test with Qt5.15 on Raspberry Pi 3B+ and PiOS Bullseye. Adapted from https://wiki.qt.io/RaspberryPi2EGLFS and http://codecepts.de/en/cross-compiling-qt-5-15-with-qtwebengine-for-raspberry-pi-3/
+
+## 1. [Pi] Installation prequesites
 ```
+sudo apt update
+sudo apt full-upgrade
+sudo apt install libfontconfig1-dev libdbus-1-dev libnss3-dev libxkbcommon-dev libjpeg-dev libasound2-dev libudev-dev libgles2-mesa-dev
 sudo mkdir /usr/local/qt5pi
-chown pi:pi /usr/local/qt5pi
+sudo chown -R pi:pi /usr/local/qt5pi # qt for arm arch
+
+# get egl libraries with a firmware update, they will be saved in /opt/vc
+sudo rpi-update
 ```
-## 2. [on host] Working dir
-Create a working directory and get compilers
+## 2. [Host] Installation prequesites
+`sudo apt install g++-multilib python pkg-config gperf bison flex libnss3-dev`
+
+## 3. [Host] Create a directory to manage the cross compilation
 ```
 mkdir ~/raspi
+mkdir -p ~/raspi/sysroot
+mkdir -p ~/raspi/toolchain
+```
+
+## 4. [on Host] Get a working toolchain
+```
+cd ~/raspi/toolchain
+wget https://releases.linaro.org/components/toolchain/binaries/7.5-2019.12/arm-linux-gnueabihf/gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf.tar.xz
+tar xf gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf.tar.xz
+rm gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf.tar.xz
+```
+
+## 5. [on Host] Get script to change absolute links to relative ones (needed later)
+```
 cd ~/raspi
-# git clone https://github.com/raspberrypi/tools host
-# is deprecated and delivers gcc4.8.x which is not c++11 compatible
-sudo apt install gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
-``` 
-## 3. [on host] Sysroot
-Create a sysroot.
+wget https://raw.githubusercontent.com/riscv/riscv-poky/master/scripts/sysroot-relativelinks.py
+chmod +x sysroot-relativelinks.py
 ```
-mkdir sysroot sysroot/usr sysroot/opt
-rsync -avzh pi@<myPi>:/lib sysroot
-rsync -avzh pi@<myPi>:/usr/include sysroot/usr
-rsync -avzh pi@<myPi>:/usr/lib sysroot/usr
-rsync -avzh pi@<myPi>:/opt/vc sysroot/opt
-```
-## 4. [on host] Symlinks
-Make symlinks relative. 
-```
-wget https://raw.githubusercontent.com/Kukkimonsuta/rpi-buildqt/master/scripts/utils/sysroot-relativelinks.py
-chmod u+x sysroot-relativelinks.py
-./sysroot-relativelinks.py # maybe install python-is-python3 package from apt
-```
-## 5. [on host] Qt config options
-Getting _qtbase_ and configuring _Qt_. Here are the compilers needed from step 2. 
-The `device-option` for the configure command is:
-```
--device-option CROSS_COMPILE=/usr/bin/arm-linux-gnueabihf-
-```
-Also use the option `-no-use-gold-linker`. 
-The Raspberry Pi version for `device` option can be
-- _linux-rasp-pi-g++_ for RPi
-- _linux-rasp-pi2-g++_ for RPi2
-- _linux-rasp-pi3-g++_ for RPi3
 
-## 6. [on host] Build Qt
-Configure and build _Qt_ with
+## 6. [on Host] Get Qt5
 ```
-git clone git://code.qt.io/qt/qtbase.git -b <qt-branch-version>
-# for more than qtbase
-# git clone git://code.qt.io/qt/qt5.git -b <qt-branch-version>
+git clone https://github.com/qt/qt5.git
+cd qt5
+git checkout 5.15
+./init-repository --module-subset=qtbase,qtsvg
+```
 
-# currently not needed 
-# ./init-repository
+## 7. [on Host] Get/Update sysroot
+```
+cd ~/raspi
+rsync -avzR --rsync-path="sudo rsync" pi@<ip>:/lib :/usr/include :/usr/lib :/usr/share/pkgconfig/ :/opt/vc  sysroot
+```
 
-./configure -release -opengl es2 -device linux-rasp-pi-g++ -device-option CROSS_COMPILE=/usr/bin/arm-linux-gnueabihf- -sysroot /home/daniel/raspi/sysroot -opensource -confirm-license -make libs -prefix /usr/local/qt5pi -extprefix /home/daniel/raspi/qt5pi -hostprefix /home/daniel/raspi/qt5 -v -no-use-gold-linker -nomake examples -nomake tests -skip qtwebkit -skip qtwebkit-examples
+## 8. [on Host] Configure Qt Essentials in a new directory
+```
+cd ~/raspi/qt5/qtbase/mkspecs/devices
+cp -r linux-rasp-pi3-g++/ linux-rasp-pi3-brcm-g++/
+nano linux-rasp-pi3-brcm-g++/qmake.conf
+```
+```
+# qmake configuration for the Raspberry Pi 3 using the Broadcom graphics stack
+# MODIFIED to use the library names that are shipped since 2016
+#
+# Also setting the linker flags according to the pkg-config files that are shipped with the libraries.
+# Remove egl.pc and glesv2.pc from /usr/lib/arm-linux-gnueabihf/pkgconfig/ for these to take effect.
+# The reason for using static values instead of supplying the correct pkg-config files is that configure ignores -pthread from there
+#
+# Including headers from /opt/vc first, but also from mesa version of EGL and GLES, since the /opt/vc headers are from 2009 and don't work with qtwebengine.
+# This way you can make mesa headers available by manually removing directories EGL, GLES and GLES2 from /opt/vc/include before building.
+include(../common/linux_device_pre.conf)
+# Let the linker know about /opt/vc/lib. Required for EGL config.test (at least) because brcmGLESv2 also needs brcmEGL.
+QMAKE_RPATHLINKDIR_POST += $$[QT_SYSROOT]/opt/vc/lib
+VC_LIBRARY_PATH         = $$[QT_SYSROOT]/opt/vc/lib
+VC_INCLUDE_PATH         = $$[QT_SYSROOT]/opt/vc/include
+MESA_INCLUDE_PATH    = $$[QT_SYSROOT]/usr/include
+QMAKE_LIBDIR_OPENGL_ES2 = $${VC_LIBRARY_PATH}
+QMAKE_LIBDIR_EGL        = $$QMAKE_LIBDIR_OPENGL_ES2
+QMAKE_LIBDIR_OPENVG     = $$QMAKE_LIBDIR_OPENGL_ES2
+QMAKE_LIBDIR_BCM_HOST   = $$VC_LIBRARY_PATH
+QMAKE_INCDIR_EGL        = \
+                        $${VC_INCLUDE_PATH} \
+                        $${MESA_INCLUDE_PATH} \
+                        $${VC_INCLUDE_PATH}/interface/vcos/pthreads \
+                        $${VC_INCLUDE_PATH}/interface/vmcs_host/linux
+QMAKE_INCDIR_OPENGL_ES2 = $${QMAKE_INCDIR_EGL}
+QMAKE_INCDIR_BCM_HOST   = $$VC_INCLUDE_PATH
+# recreating pkg-config --libs glesv2
+QMAKE_LIBS_OPENGL_ES2   = -L$${VC_LIBRARY_PATH} -lbrcmGLESv2 -lbcm_host -lvcos -lvchiq_arm -pthread
+# recreating pkg-config --libs egl
+QMAKE_LIBS_EGL          = -L$${VC_LIBRARY_PATH} -lbrcmEGL -lbrcmGLESv2 -lbcm_host -lvchostif -lbcm_host -lvcos -lvchiq_arm -pthread
+#recreating pkg-config --libs bcm_host
+QMAKE_LIBS_BCM_HOST     = -L$${VC_LIBRARY_PATH} -lbcm_host -lvcos -lvchiq_arm -pthread
+QMAKE_CFLAGS            = -march=armv8-a -mtune=cortex-a53 -mfpu=crypto-neon-fp-armv8
+QMAKE_CXXFLAGS          = $$QMAKE_CFLAGS
+DISTRO_OPTS            += hard-float
+DISTRO_OPTS            += deb-multi-arch
+EGLFS_DEVICE_INTEGRATION= eglfs_brcm
+include(../common/linux_arm_device_post.conf)
+load(qt_config)
+```
 
-make -j<n>
-make install
+## 9. pkg-config
+Package and library serach is done by Qt with the use of pkg-config (on the Pi) and where the lib is located. When using the open source mesa libs then do the following:
 ```
-When failed, clean git repo with `git clean -dfx`.
-## 7. [on host] Deploying Qt
-Deploying _Qt_ to Raspberry Pi.
-```
-rsync -avzh qt5pi pi@<myPi>:/usr/local
-```
-## 8. [on host] Test example
-Build an example to test if everything is ok. 
-```
-cd qtbase/examples/opengl/qopenglwidget
-~/raspi/qt5/bin/qmake
-make -j<n>
-scp qopenqlwidget pi@<myPi>:/home/pi
-```
-## 9. [on RPi] Update RPi libs
-Update Raspberry Pi and let linker detect _Qt_ libs
-```
-echo /usr/local/qt5pi/lib | sudo tee /etc/ld.so.conf.d/qt5pi.conf
-sudo ldconfig
-```
-When facing issues one can also run `00-qt5pi.conf` instead. 
-## 10. [on RPi] Fix EGL/GLES libs
-When the device uses the mesa version of libEGL libraries _Qt_ apps will also use them. Therefore changing the links after backing the mesa libs up.
-```
-cd ~/
-sudo mv /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0 /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0_backup
-sudo mv /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0 /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0_backup
-sudo ln -s /opt/vc/lib/libEGL.so /usr/lib/arm-linux-gnueabihf/libEGL.so.1.0.0
-sudo ln -s /opt/vc/lib/libGLESv2.so /usr/lib/arm-linux-gnueabihf/libGLESv2.so.2.0.0
-sudo ln -s /opt/vc/lib/libbrcmEGL.so /opt/vc/lib/libEGL.so
-sudo ln -s /opt/vc/lib/libbrcmGLESv2.so /opt/vc/lib/libGLESv2.so
-```
-Adding additional symbolic links:
-```
-sudo ln -s /opt/vc/lib/libEGL.so /opt/vc/lib/libEGL.so.1
-sudo ln -s /opt/vc/lib/libGLESv2.so /opt/vc/lib/libGLESv2.so.2
-```
-After these changes the example app should now run with 60fps at fullscreen with mouse and keyboard support. 
+cd ~/raspi/sysroot/usr/lib/arm-linux-gnueabihf/pkgconfig/
 
-## 11. [on host] More _Qt_ modules
-Adding more _Qt_ modules works similar to the installation of _qtbase_
+mv egl.pc egl.pc.mesa
+mv glesv2.pc glesv2.pc.mesa
 ```
-git clone git://code.qt.io/qt/<qt-module>.git -b <qt-version>
-cd <qt-module>
 
-~/raspi/qt5/bin/qmake
-make
-make install
+## 10. [on Host] Configure Qt
 ```
-Deploying the changes to raspberry pi
+cd ~/raspi
+mkdir build && cd build
+../qt5/configure \
+-opengl es2 -device linux-rasp-pi3-brcm-g++ \
+-device-option CROSS_COMPILE=/home/daniel/raspi/toolchain/gcc-linaro-7.5.0-2019.12-x86_64_arm-linux-gnueabihf/bin/arm-linux-gnueabihf- \
+-sysroot /home/daniel/raspi/sysroot \
+-prefix /usr/local/qt5pi \
+-extprefix /home/daniel/raspi/build/targetBinaries \
+-hostprefix /home/daniel/raspi/build/hostBinaries \
+-opensource -confirm-license \
+-release -v \
+-nomake examples \
+-no-use-gold-linker \
+-skip qtwebengine \
+2>&1 | tee ../configure$(date +"%s").log
+
+
+make -j8 2>&1 | tee ../make$(date +"%s").log
+make install 2>&1 | tee ../install$(date +"%s").log
 ```
-rsync -avz qt5pi pi@raspberrypi.local:/usr/local
-```
-## 12. [on RPi] OpenGL parameter
+
+
+
+## 12. [Pi] OpenGL parameter
 Adding this to `~/.bashrc`
 ```
 export QT_QPA_EGLFS-PHYSICAL_WIDTH=<width> #in [mm]
