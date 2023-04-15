@@ -1,5 +1,5 @@
 # Updated instructions for cross compiling Qt for RaspberryPi (armhf)
-Last test with Qt5.15 on Raspberry Pi 3B+ and PiOS Bullseye. Host system was Debian Bullseye. 
+Last test with Qt5.15 on Raspberry Pi 3B+ and PiOS Bullseye (32bit). Host system was Debian Bullseye. 
 Adapted from [Qt Wiki Pi2EGLFS](https://wiki.qt.io/RaspberryPi2EGLFS) and [codecepts Blog](http://codecepts.de/en/cross-compiling-qt-5-15-with-qtwebengine-for-raspberry-pi-3/)
 
 ## 1. [Pi] Installation prequesites
