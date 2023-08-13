@@ -75,8 +75,12 @@ set(ENV{PKG_CONFIG_LIBDIR} /usr/lib/pkgconfig:/usr/share/pkgconfig/:${TARGET_SYS
 set(ENV{PKG_CONFIG_SYSROOT_DIR} ${CMAKE_SYSROOT})
 
 # if you use other version of gcc and g++ than gcc/g++ 9, you must change the following variables
-set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc-10)
-set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++-10)
+# bookworm
+set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc-12)
+set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++-12)
+# bullseye
+#set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc-10)
+#set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++-10)
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -I${TARGET_SYSROOT}/usr/include")
 set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS}")
@@ -141,6 +145,7 @@ set(Libdrm_LIBRARY ${XCB_PATH_VARIABLE}/usr/lib/aarch64-linux-gnu/libdrm.so)
 
 set(XCB_XCB_INCLUDE_DIR ${GL_INC_DIR})
 set(XCB_XCB_LIBRARY ${XCB_PATH_VARIABLE}/usr/lib/aarch64-linux-gnu/libxcb.so)
+
 ```
 ## 7. [Host] Configure Qt Essentials in a new directory
 ```
