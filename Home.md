@@ -21,8 +21,13 @@ After the train occupies step by step the different segments, the route will be 
 ## From start signal to end signal
 Click the start and subsequently the end signal to install routes. It is possible to set routes between main signals or between shunt signals. It is also possible to set transition routes from shunt to main signals and vice versa. Distant signals show the corresponding main signal screen and are set automatically.
 
+## Delete reserved routes
 Double clicking deletes already set routes. 
 
-Due to already reserved routes it is possible to remember one route in a memory. As soon as this memorized route can be set without collisions the memory installs this route automatically. When the route memory is active the dark blue squares indicate the direction. 
+## Route Memory
+In case there already exists a route and the next route will overlap with the previous reservation, it is possible to remember one route in a memory. As soon as this memorized route can be set without collisions the memory installs this route automatically. When the route memory is active the dark blue squares indicate the direction.
+
+## Turnouts
+The red buttons will change the direction of turnouts manually once clicked. 
 
 The right click context menu on main and shunt signals gives the opportunity to check neighbour segments and signals. 
