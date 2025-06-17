@@ -180,18 +180,18 @@ cmake --build . --parallel 8
 cmake --install .
 ```
 
-### 9. [Pi] Build wiringPi i.e. version 2.70
+### 9. [Pi] Build wiringPi (i.e. version 2.70)
 Building wiringPi on armhf to get `libwiringPi.so`.
 ```bash
 file raspi/sysroot/usr/lib/libwiringPi.so 
-raspi/sysroot/usr/lib/libwiringPi.so.2.70: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=783b6e05735e298b44504c49623cc2e7b5c301d5, not stripped
+raspi/sysroot/usr/lib/libwiringPi.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=783b6e05735e298b44504c49623cc2e7b5c301d5, not stripped
 ```
 
 ## 10. [Host] Replace symlinks for wiringPi (maybe a problem due to wiringPi build call on amd64 laptop)
 ```
 cd /usr/local/lib/
-scp fdl@estw:/usr/local/lib/libwiringPi.so.2.70 fdl@estw:/usr/local/lib/libwiringPiDev.so.2.70 .
-chown daniel:daniel libwiringPi.so.2.70
+scp fdl@estw:/usr/local/lib/libwiringPi.so.2.70 fdl@estw:/usr/local/lib/libwiringPiDev.so .
+chown daniel:daniel libwiringPi.so
 ```
 ### 11. [Host] Fix missing header files form wiringPi: `wiringPi.h`, `mcp23017.h`, `sr595.h`    
 Compiler errors finding no header files. Currently fixed with a copy in source code directory.
