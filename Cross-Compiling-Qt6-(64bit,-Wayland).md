@@ -81,9 +81,12 @@ set(ENV{PKG_CONFIG_LIBDIR} /usr/lib/pkgconfig:/usr/share/pkgconfig/:${TARGET_SYS
 set(ENV{PKG_CONFIG_SYSROOT_DIR} ${CMAKE_SYSROOT})
 
 # if you use other version of gcc and g++ than gcc/g++ 9, you must change the following variables
+#using symlinks
+set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc)
+set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++)
 # bookworm
-set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc-12)
-set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++-12)
+#set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc-12)
+#set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++-12)
 # bullseye
 #set(CMAKE_C_COMPILER /usr/bin/aarch64-linux-gnu-gcc-10)
 #set(CMAKE_CXX_COMPILER /usr/bin/aarch64-linux-gnu-g++-10)
@@ -93,6 +96,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS}")
 
 set(QT_COMPILER_FLAGS "-march=armv8-a")
 set(QT_COMPILER_FLAGS_RELEASE "-O2 -pipe")
+#set(QT_LINKER_FLAGS "-Wl,-O1 -Wl,--hash-style=gnu -Wl,--as-needed")
 set(QT_LINKER_FLAGS "-Wl,-O1 -Wl,--hash-style=gnu -Wl,--as-needed -ldbus-1")
 
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
@@ -151,6 +155,7 @@ set(Libdrm_LIBRARY ${XCB_PATH_VARIABLE}/usr/lib/aarch64-linux-gnu/libdrm.so)
 
 set(XCB_XCB_INCLUDE_DIR ${GL_INC_DIR})
 set(XCB_XCB_LIBRARY ${XCB_PATH_VARIABLE}/usr/lib/aarch64-linux-gnu/libxcb.so)
+
 ```
 
 
